@@ -12,7 +12,6 @@ export function ContentTableRow({ content, actions }) {
 
   return (
     <tr className="border-b border-surface-700/40 hover:bg-surface-800/40 transition-colors group">
-      {/* Preview + Title */}
       <td className="px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="relative w-12 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-surface-700">
@@ -33,7 +32,6 @@ export function ContentTableRow({ content, actions }) {
         </div>
       </td>
 
-      {/* Teacher */}
       <td className="px-4 py-3 hidden md:table-cell">
         <span className="text-sm text-slate-400 flex items-center gap-1">
           <User className="w-3 h-3" />
@@ -41,7 +39,6 @@ export function ContentTableRow({ content, actions }) {
         </span>
       </td>
 
-      {/* Schedule */}
       <td className="px-4 py-3 hidden lg:table-cell">
         <div className="text-xs text-slate-400 space-y-0.5">
           <div className="flex items-center gap-1"><Clock className="w-3 h-3" /> {formatDateShort(content.startTime)}</div>
@@ -49,17 +46,14 @@ export function ContentTableRow({ content, actions }) {
         </div>
       </td>
 
-      {/* Approval status */}
       <td className="px-4 py-3">
         <Badge variant={content.status}>{approvalCfg.label}</Badge>
       </td>
 
-      {/* Schedule status */}
       <td className="px-4 py-3 hidden sm:table-cell">
         <Badge variant={schedStatus}>{scheduleCfg.label}</Badge>
       </td>
 
-      {/* Actions */}
       {actions && (
         <td className="px-4 py-3">
           <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">

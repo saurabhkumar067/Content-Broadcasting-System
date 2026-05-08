@@ -3,7 +3,6 @@
 export default function DashboardLayout({ title, subtitle, action, children }) {
   return (
     <div className="flex-1 min-h-screen p-6 lg:p-8">
-      {/* Page header */}
       {(title || action) && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>

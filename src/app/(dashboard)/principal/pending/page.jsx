@@ -1,19 +1,5 @@
 'use client';
 
-/**
- * Pending Approvals Page  –  /principal/pending
- *
- * ─── Fix: forwardRef warning ──────────────────────────────────────────────────
- * The rejection modal used:
- *   <Textarea {...register('reason')} />
- *
- * register() returns { name, ref, onChange, onBlur }.  Without forwardRef,
- * `ref` was dropped — RHF couldn't focus the textarea when 'reason' was
- * missing on submit.  Now that Textarea uses forwardRef, the ref is correctly
- * forwarded to the underlying <textarea> DOM element.
- * ─────────────────────────────────────────────────────────────────────────────
- */
-
 import { useState, useCallback } from 'react';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
@@ -142,11 +128,6 @@ export default function PendingApprovalsPage() {
             </div>
 
             <form onSubmit={handleSubmit(handleReject)} noValidate className="space-y-4">
-              {/*
-               * register('reason') passes { name:'reason', ref, onChange, onBlur }.
-               * Textarea now uses forwardRef so `ref` reaches the real <textarea>
-               * and RHF can auto-focus it when reason is empty on submit.
-               */}
               <Textarea
                 label="Rejection Reason *"
                 placeholder="Provide a clear, constructive reason for rejection…"

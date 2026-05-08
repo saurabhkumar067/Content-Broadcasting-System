@@ -1,18 +1,4 @@
 'use client';
-
-/**
- * All Content Page  –  /principal/all-content
- *
- * ─── Fix: forwardRef warning ──────────────────────────────────────────────────
- * The rejection modal used:
- *   <Textarea {...register('reason')} />
- *
- * Same root cause as pending/page.jsx: register() passes `ref` which was
- * silently dropped.  Textarea now uses React.forwardRef() in Input.jsx so
- * the ref reaches the underlying <textarea> DOM node.
- * ─────────────────────────────────────────────────────────────────────────────
- */
-
 import { useState, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import toast from 'react-hot-toast';
@@ -60,7 +46,6 @@ export default function AllContentPage() {
     reset: resetForm,
   } = useForm({ resolver: zodResolver(rejectSchema) });
 
-  // ── Filtering ──────────────────────────────────────────────────────────────
 
   const filtered = useMemo(() => {
     if (!content) return [];
@@ -78,7 +63,6 @@ export default function AllContentPage() {
     return items;
   }, [content, statusFilter, search]);
 
-  // ── Handlers ──────────────────────────────────────────────────────────────
 
   const handleApprove = useCallback(async (id) => {
     setApprovingId(id);
@@ -144,7 +128,6 @@ export default function AllContentPage() {
     </>
   ), [handleApprove, openRejectModal, approvingId]);
 
-  // ── Render ────────────────────────────────────────────────────────────────
 
   return (
     <DashboardLayout

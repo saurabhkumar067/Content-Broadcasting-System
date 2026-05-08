@@ -1,13 +1,6 @@
-/**
- * content.service.js
- * All content CRUD API calls.
- * Replace mock bodies with real apiClient calls when the backend is ready.
- */
-
 import { store }   from '@/lib/store';
 import { delay }   from '@/lib/mockData';
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 const generateId = () =>
   `content-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
@@ -19,7 +12,6 @@ const toBase64 = (file) =>
     reader.readAsDataURL(file);
   });
 
-// ─── Public API ───────────────────────────────────────────────────────────────
 
 export async function uploadContent({
   title, subject, description, file,

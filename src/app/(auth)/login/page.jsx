@@ -1,25 +1,3 @@
-'use client';
-
-/**
- * Login Page  –  /login
- *
- * Public entry point.  On successful login the user is redirected to their
- * role-specific dashboard (/teacher or /principal).
- *
- * ─── Fix: forwardRef warning ──────────────────────────────────────────────────
- * The email field used  <Input {...register('email')} />.
- * register() returns { name, ref, onChange, onBlur }.  Without forwardRef on
- * the Input component React dropped the ref silently and logged the warning.
- *
- * The password field was a raw <input> (to support the show/hide toggle) but
- * is now also the custom <Input> component — which now correctly forwards its
- * ref — so there is ONE consistent implementation for all form fields.
- *
- * The ref forwarding itself is fixed inside Input.jsx; this page just benefits
- * from it automatically now that the spread works correctly.
- * ─────────────────────────────────────────────────────────────────────────────
- */
-
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm }   from 'react-hook-form';
@@ -32,7 +10,6 @@ import { loginSchema }  from '@/utils/validators';
 import Button           from '@/components/ui/Button';
 import Input            from '@/components/ui/Input';
 
-// Demo credentials shown in the quick-access panel.
 const DEMO_CREDS = [
   { role: 'Teacher',   email: 'teacher@school.com',   password: 'teacher123'   },
   { role: 'Principal', email: 'principal@school.com',  password: 'principal123' },
@@ -175,8 +152,7 @@ export default function LoginPage() {
           {/* Form */}
           <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
 
-            {/* Email — forwardRef in Input correctly hands register()'s ref
-                to the underlying <input> DOM element */}
+            
             <Input
               label="Email address"
               type="email"
@@ -186,8 +162,7 @@ export default function LoginPage() {
               {...register('email')}
             />
 
-            {/* Password — uses the same Input component but adds a
-                show/hide toggle button inside a relative wrapper */}
+          
             <div className="space-y-1.5">
               <label
                 htmlFor="password"
@@ -196,12 +171,6 @@ export default function LoginPage() {
                 Password
               </label>
               <div className="relative">
-                {/*
-                 * We render a raw <input> here (not the <Input> component) so
-                 * we can position the eye-toggle button inside the field.
-                 * register('password') now correctly attaches its ref to this
-                 * native <input> element because it IS a native element.
-                 */}
                 <input
                   id="password"
                   type={showPw ? 'text' : 'password'}

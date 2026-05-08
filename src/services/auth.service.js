@@ -1,15 +1,8 @@
-/**
- * auth.service.js
- * All authentication-related API calls.
- * Replace the mock implementation with real API calls when backend is ready.
- */
-
 import { MOCK_USERS, delay } from '@/lib/mockData';
 
 const TOKEN_KEY  = 'cbs_token';
 const USER_KEY   = 'cbs_user';
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 const generateMockToken = (userId) => `mock_jwt_${userId}_${Date.now()}`;
 
 const saveSession = (token, user) => {
@@ -17,7 +10,6 @@ const saveSession = (token, user) => {
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 };
 
-// ─── Public API ───────────────────────────────────────────────────────────────
 
 /**
  * Login with email and password.
@@ -44,9 +36,7 @@ export async function login({ email, password }) {
   return { token, user: safeUser };
 }
 
-/**
- * Log out the current user.
- */
+
 export function logout() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
@@ -68,10 +58,7 @@ export function getSession() {
   }
 }
 
-/**
- * Check if the current token is still valid.
- * In production this would hit /api/auth/verify.
- */
+
 export async function verifyToken() {
   await delay(300);
   const session = getSession();

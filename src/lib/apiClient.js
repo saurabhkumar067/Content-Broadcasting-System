@@ -6,7 +6,6 @@ const apiClient = axios.create({
   timeout: 15000,
 });
 
-// ─── Request interceptor – attach auth token ──────────────────────────────────
 apiClient.interceptors.request.use(
   (config) => {
     if (typeof window !== 'undefined') {
@@ -18,7 +17,6 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// ─── Response interceptor – normalise errors ──────────────────────────────────
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {

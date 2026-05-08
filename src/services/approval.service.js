@@ -1,9 +1,3 @@
-/**
- * approval.service.js
- * Principal approval / rejection workflow.
- * Replace mock bodies with real apiClient calls when the backend is ready.
- */
-
 import { store } from '@/lib/store';
 import { delay } from '@/lib/mockData';
 

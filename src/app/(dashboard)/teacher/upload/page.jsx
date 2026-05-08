@@ -1,31 +1,4 @@
 'use client';
-
-/**
- * Upload Content Page  –  /teacher/upload
- *
- * ─── Fix: forwardRef warning ──────────────────────────────────────────────────
- * All six uses of register() in this form spread onto custom components:
- *   <Input   {...register('title')}            />
- *   <Select  {...register('subject')}          />
- *   <Textarea{...register('description')}      />
- *   <Input   {...register('startTime')}        />
- *   <Input   {...register('endTime')}          />
- *   <Input   {...register('rotationDuration')} />
- *
- * register() returns { name, ref, onChange, onBlur }.  Without forwardRef,
- * the `ref` was silently dropped — RHF couldn't focus invalid fields on
- * submit.  The fix lives in Input.jsx (forwardRef on all three exports);
- * this page requires no structural change.
- *
- * ─── Other fixes ─────────────────────────────────────────────────────────────
- * • Removed unused imports: Image as ImageIcon, RotateCw, Clock.
- * • clearFile() now resets fileInputRef.current.value so re-selecting the
- *   same file after clearing fires onChange correctly.
- * • validateAndSetFile wrapped in useCallback for stable onDrop deps.
- * • Drop zone has role="button" + keyboard (Enter) support for a11y.
- * ─────────────────────────────────────────────────────────────────────────────
- */
-
 import { useState, useCallback, useRef } from 'react';
 import { useRouter }   from 'next/navigation';
 import { useForm }     from 'react-hook-form';
@@ -98,7 +71,6 @@ export default function UploadContentPage() {
     setFile(null);
     setPreview(null);
     setFileError('');
-    // Reset the native input so the same file can be re-selected after clearing.
     if (fileInputRef.current) fileInputRef.current.value = '';
   }, []);
 
@@ -146,11 +118,6 @@ export default function UploadContentPage() {
                 Content Details
               </h3>
               <div className="space-y-4">
-                {/*
-                 * register() returns { name:'title', ref, onChange, onBlur }.
-                 * forwardRef in Input forwards `ref` to the real <input> DOM
-                 * node so RHF can focus this field when it's invalid.
-                 */}
                 <Input
                   label="Title *"
                   placeholder="e.g. Introduction to Photosynthesis"
@@ -213,7 +180,6 @@ export default function UploadContentPage() {
             </Card>
           </div>
 
-          {/* ── Right: file upload + actions ── */}
           <div className="space-y-5">
             <Card>
               <h3 className="font-display font-semibold text-white text-sm mb-4 pb-3 border-b border-surface-700/50">
@@ -279,7 +245,6 @@ export default function UploadContentPage() {
                 </div>
               )}
 
-              {/* Hidden native file input */}
               <input
                 ref={fileInputRef}
                 type="file"

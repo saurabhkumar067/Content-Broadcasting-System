@@ -1,4 +1,3 @@
-// ─── Mock Users ──────────────────────────────────────────────────────────────
 export const MOCK_USERS = [
   {
     id: 'teacher-1',
@@ -28,7 +27,6 @@ export const MOCK_USERS = [
   },
 ];
 
-// ─── Mock Content ─────────────────────────────────────────────────────────────
 const now = new Date();
 const addMinutes = (date, mins) => new Date(date.getTime() + mins * 60000);
 const subtractMinutes = (date, mins) => new Date(date.getTime() - mins * 60000);

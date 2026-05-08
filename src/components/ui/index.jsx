@@ -1,6 +1,5 @@
 import { cn } from '@/lib/utils';
 
-// ─── Card ─────────────────────────────────────────────────────────────────────
 export function Card({ children, className = '', hover = false, ...props }) {
   return (
     <div
@@ -24,7 +23,6 @@ export function CardTitle({ children, className = '' }) {
   return <h3 className={cn('font-display text-base font-semibold text-white', className)}>{children}</h3>;
 }
 
-// ─── Badge ────────────────────────────────────────────────────────────────────
 export function Badge({ children, variant = 'default', className = '' }) {
   const variants = {
     default:  'bg-surface-700 text-slate-300',
@@ -58,7 +56,6 @@ export function Badge({ children, variant = 'default', className = '' }) {
   );
 }
 
-// ─── Skeleton ─────────────────────────────────────────────────────────────────
 export function Skeleton({ className = '' }) {
   return (
     <div
@@ -86,7 +83,6 @@ export function SkeletonCard() {
   );
 }
 
-// ─── Stat Card ────────────────────────────────────────────────────────────────
 export function StatCard({ label, value, icon: Icon, color = 'brand', loading = false }) {
   const colors = {
     brand:  { bg: 'bg-brand-500/10',  text: 'text-brand-400',  icon: 'text-brand-400'  },
@@ -115,7 +111,6 @@ export function StatCard({ label, value, icon: Icon, color = 'brand', loading = 
   );
 }
 
-// ─── Empty State ──────────────────────────────────────────────────────────────
 export function EmptyState({ icon: Icon, title, description, action }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 px-4 text-center animate-fade-in">
@@ -131,7 +126,6 @@ export function EmptyState({ icon: Icon, title, description, action }) {
   );
 }
 
-// ─── Modal ────────────────────────────────────────────────────────────────────
 export function Modal({ open, onClose, title, children }) {
   if (!open) return null;
   return (

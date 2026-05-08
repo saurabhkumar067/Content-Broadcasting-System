@@ -1,23 +1,7 @@
-/**
- * Button.jsx
- *
- * Wrapped with React.forwardRef() so parent components can attach refs when
- * needed — for example, to programmatically focus a button, or to use it as
- * an anchor target for a tooltip/popover library.
- *
- * Without forwardRef, passing ref={someRef} to <Button> would:
- *   1. Log the "Function components cannot be given refs" warning.
- *   2. Leave someRef.current as null, silently breaking the caller.
- *
- * The displayName is set explicitly so the component appears as "Button" in
- * React DevTools rather than the anonymous "ForwardRef" label.
- */
-
 import { forwardRef } from 'react';
 import { cn } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 
-// ─── Style maps (defined outside the component – created once, not per render)
 
 const VARIANTS = {
   primary:   'bg-brand-500 hover:bg-brand-600 active:bg-brand-700 text-white shadow-brand hover:shadow-md',
@@ -45,7 +29,7 @@ const Button = forwardRef(function Button(
     disabled = false,
     className = '',
     icon: Icon,
-    type = 'button',   /* default to "button" so forms don't submit accidentally */
+    type = 'button',  
     ...props
   },
   ref,
@@ -71,7 +55,6 @@ const Button = forwardRef(function Button(
       )}
       {...props}
     >
-      {/* Show spinner while loading, icon otherwise */}
       {loading ? (
         <Loader2 className="w-4 h-4 animate-spin flex-shrink-0" aria-hidden="true" />
       ) : Icon ? (

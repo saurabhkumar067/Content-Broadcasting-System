@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, useReducer, useCallback } from 'react';
 import { getSession, logout as logoutService } from '@/services/auth.service';
 
-// ─── State ────────────────────────────────────────────────────────────────────
 const initialState = { user: null, token: null, loading: true, error: null };
 
 function reducer(state, action) {
@@ -16,13 +15,11 @@ function reducer(state, action) {
   }
 }
 
-// ─── Context ──────────────────────────────────────────────────────────────────
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initialState);
 
-  // Rehydrate session on mount
   useEffect(() => {
     const session = getSession();
     if (session) {

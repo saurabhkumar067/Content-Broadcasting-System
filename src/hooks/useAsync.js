@@ -2,9 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 
-/**
- * Generic async hook for API calls with loading/error/data states.
- */
+
 export function useAsync(asyncFn, deps = [], { immediate = true } = {}) {
   const [state, setState] = useState({ data: null, loading: immediate, error: null });
   const mountedRef = useRef(true);
@@ -35,9 +33,6 @@ export function useAsync(asyncFn, deps = [], { immediate = true } = {}) {
   return { ...state, execute };
 }
 
-/**
- * Hook for mutations (create/update/delete) – no automatic execution.
- */
 export function useMutation(asyncFn) {
   const [state, setState] = useState({ loading: false, error: null, success: false });
 

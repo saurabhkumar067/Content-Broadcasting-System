@@ -11,7 +11,6 @@ export default function ContentCard({ content, actions, compact = false }) {
 
   return (
     <div className="bg-surface-850 border border-surface-700/60 rounded-xl overflow-hidden transition-all duration-200 hover:border-surface-600 hover:shadow-card-hover group">
-      {/* Preview image */}
       <div className="relative h-40 bg-surface-900 overflow-hidden">
         <Image
           src={content.fileUrl || `https://picsum.photos/seed/${content.id}/800/400`}
@@ -21,7 +20,6 @@ export default function ContentCard({ content, actions, compact = false }) {
           unoptimized
         />
         <div className="absolute inset-0 bg-gradient-to-t from-surface-900/80 to-transparent" />
-        {/* Status badges overlay */}
         <div className="absolute top-3 left-3 flex gap-1.5 flex-wrap">
           <Badge variant={content.status}>{approvalCfg.label}</Badge>
           <Badge variant={getScheduleStatus(content.startTime, content.endTime)}>
@@ -30,7 +28,6 @@ export default function ContentCard({ content, actions, compact = false }) {
         </div>
       </div>
 
-      {/* Content */}
       <div className="p-4">
         <h4 className="font-display font-semibold text-white text-sm mb-1 line-clamp-1">
           {content.title}

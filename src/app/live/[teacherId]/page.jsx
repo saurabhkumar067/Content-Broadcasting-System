@@ -26,7 +26,6 @@ export default function LivePage() {
 
   const teacher = MOCK_USERS.find((u) => u.id === teacherId);
 
-  /* ── Fetch ─────────────────────────────────────────────────────── */
   const fetchContent = useCallback(async (silent = false) => {
     if (silent) setRefreshing(true);
     else        setLoading(true);
@@ -47,20 +46,17 @@ export default function LivePage() {
 
   useEffect(() => { fetchContent(); }, [fetchContent]);
 
-  /* Auto-poll */
   useEffect(() => {
     const timer = setInterval(() => fetchContent(true), POLL_INTERVAL_MS);
     return () => clearInterval(timer);
   }, [fetchContent]);
 
-  /* "N seconds ago" ticker */
   useEffect(() => {
     if (!lastFetch) return;
     const t = setInterval(() => setSecAgo(Math.floor((Date.now() - lastFetch) / 1000)), 1000);
     return () => clearInterval(t);
   }, [lastFetch]);
 
-  /* Auto-rotate slides */
   useEffect(() => {
     if (content.length < 2) return;
     const dur = (content[activeIdx]?.rotationDuration ?? 20) * 1000;
@@ -75,10 +71,8 @@ export default function LivePage() {
 
   return (
     <div className="min-h-screen bg-surface-950 text-white flex flex-col">
-      {/* ── Top bar ──────────────────────────────────────────────────── */}
       <header className="border-b border-surface-800 bg-surface-900/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-          {/* Brand */}
           <div className="flex items-center gap-2.5">
             <div className="w-7 h-7 bg-brand-500 rounded-lg flex items-center justify-center shadow-brand">
               <Radio className="w-3.5 h-3.5 text-white" />
@@ -86,7 +80,6 @@ export default function LivePage() {
             <span className="font-display font-bold text-sm">BroadcastEd</span>
           </div>
 
-          {/* Live badge + teacher */}
           <div className="flex items-center gap-3 flex-1 justify-center min-w-0">
             <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-500/15 text-red-400 border border-red-500/20">
               <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" />
@@ -100,7 +93,6 @@ export default function LivePage() {
             )}
           </div>
 
-          {/* Refresh button */}
           <button
             onClick={() => fetchContent(true)}
             disabled={refreshing}
@@ -114,7 +106,6 @@ export default function LivePage() {
         </div>
       </header>
 
-      {/* ── Main ─────────────────────────────────────────────────────── */}
       <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8">
         {loading  && <LoadingSkeleton />}
         {!loading && error             && <ErrorState  message={error} onRetry={() => fetchContent()} />}
@@ -122,7 +113,6 @@ export default function LivePage() {
 
         {!loading && !error && content.length > 0 && (
           <div className="animate-fade-in space-y-6">
-            {/* Active slide */}
             {activeItem && (
               <div>
                 <div className="relative rounded-2xl overflow-hidden bg-surface-900 aspect-video shadow-2xl ring-1 ring-surface-700/40">
@@ -135,7 +125,6 @@ export default function LivePage() {
                     priority
                     unoptimized
                   />
-                  {/* Bottom overlay */}
                   <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 pt-10">
                     <div className="flex items-end justify-between gap-4">
                       <div className="min-w-0">
@@ -162,7 +151,6 @@ export default function LivePage() {
                   </div>
                 </div>
 
-                {/* Progress bar */}
                 <ProgressBar
                   key={`${activeItem.id}-${activeIdx}`}
                   duration={activeItem.rotationDuration ?? 20}
@@ -170,7 +158,6 @@ export default function LivePage() {
               </div>
             )}
 
-            {/* Slide nav */}
             {content.length > 1 && (
               <div className="flex items-center justify-center gap-4">
                 <button
@@ -203,7 +190,6 @@ export default function LivePage() {
               </div>
             )}
 
-            {/* Thumbnails */}
             {content.length > 1 && (
               <div>
                 <p className="text-xs font-medium text-slate-500 uppercase tracking-widest mb-3">
@@ -246,7 +232,6 @@ export default function LivePage() {
   );
 }
 
-/* ── Sub-components ──────────────────────────────────────────────────────── */
 
 function ProgressBar({ duration }) {
   return (
