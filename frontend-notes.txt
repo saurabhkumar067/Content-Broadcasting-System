@@ -1,0 +1,232 @@
+==============================================================
+  BROADCASTED – FRONTEND NOTES
+  Content Broadcasting System · Technical Assignment
+==============================================================
+
+──────────────────────────────────────────────────────────────
+1. PROJECT STRUCTURE
+──────────────────────────────────────────────────────────────
+
+src/
+├── app/                          Next.js 14 App Router
+│   ├── (auth)/login/             Public login page
+│   ├── (dashboard)/              Protected group (auth guard in layout)
+│   │   ├── teacher/              Teacher pages: Dashboard, Upload, My Content
+│   │   └── principal/            Principal pages: Dashboard, Pending, All Content
+│   ├── live/[teacherId]/         Public broadcast page – no auth needed
+│   ├── globals.css               Global styles + font imports
+│   └── layout.jsx                Root layout: AuthProvider + Toaster
+│
+├── components/
+│   ├── ui/                       Primitive design-system components
+│   │   ├── Button.jsx            Variant-based button (primary/secondary/ghost/danger/success)
+│   │   ├── Input.jsx             Input, Textarea, Select with label+error
+│   │   └── index.jsx             Card, Badge, Skeleton, StatCard, EmptyState, Modal
+│   ├── layout/
+│   │   ├── Sidebar.jsx           Responsive nav sidebar (desktop + mobile drawer)
+│   │   └── DashboardLayout.jsx   Page wrapper: title, subtitle, action slot
+│   └── content/
+│       ├── ContentCard.jsx       Grid card with image preview, badges, rejection reason
+│       └── ContentTable.jsx      Full-width table with thumbnails + inline actions
+│
+├── context/
+│   └── AuthContext.jsx           Global auth state via React Context + useReducer
+│
+├── hooks/
+│   └── useAsync.js               useAsync (auto-execute) + useMutation (manual) hooks
+│
+├── services/                     ← ALL API calls live here, never in components
+│   ├── auth.service.js           login(), logout(), getSession(), verifyToken()
+│   ├── content.service.js        uploadContent(), getAllContent(), getContentByTeacher(),
+│   │                             getContentStats(), getPendingContent(), getLiveContent()
+│   └── approval.service.js       approveContent(), rejectContent()
+│
+├── utils/
+│   ├── validators.js             Zod schemas: loginSchema, uploadContentSchema, rejectSchema
+│   └── helpers.js                formatDate, timeAgo, getScheduleStatus, statusConfig maps
+│
+└── lib/
+    ├── apiClient.js              Axios instance with auth interceptor + 401 handler
+    ├── store.js                  Shared in-memory mock store (replace with DB in production)
+    ├── mockData.js               Seed data: MOCK_USERS, MOCK_CONTENT, SUBJECTS, delay()
+    └── utils.js                  cn() = clsx + tailwind-merge
+
+
+──────────────────────────────────────────────────────────────
+2. AUTHENTICATION FLOW
+──────────────────────────────────────────────────────────────
+
+1. User visits any protected route → (dashboard)/layout.jsx reads AuthContext
+2. If no session, redirected to /login
+3. User submits login form → auth.service.login() called
+4. Mock: credentials matched against MOCK_USERS
+   Real: POST /api/auth/login
+5. Token saved to localStorage (cbs_token) + user object (cbs_user)
+6. AuthContext.setUser() called → state updated
+7. Router.push() to role-specific dashboard
+8. On every page load, AuthContext rehydrates from localStorage via getSession()
+9. Axios interceptor attaches Authorization: Bearer <token> to every request
+10. 401 response → auto-logout + redirect to /login
+
+
+──────────────────────────────────────────────────────────────
+3. ROLE-BASED ROUTING
+──────────────────────────────────────────────────────────────
+
+Route group (dashboard)/layout.jsx:
+  - Reads { user, loading } from AuthContext
+  - If loading: shows spinner
+  - If !user: router.replace('/login')
+  - If user: renders Sidebar + <main>
+
+Sidebar:
+  - Renders teacherNav OR principalNav based on user.role
+  - Teacher nav:    /teacher  /teacher/upload  /teacher/my-content
+  - Principal nav:  /principal  /principal/pending  /principal/all-content
+
+Per-page guard (belt-and-suspenders):
+  - Teacher dashboard useEffect → if principal, redirect /principal
+  - Principal dashboard useEffect → if teacher, redirect /teacher
+
+Public route:
+  - /live/:teacherId is completely outside (dashboard) group
+  - No auth check, no token required
+
+
+──────────────────────────────────────────────────────────────
+4. API INTEGRATION APPROACH
+──────────────────────────────────────────────────────────────
+
+Principle: Zero API calls in components. Every network operation is
+delegated to a service function.
+
+lib/apiClient.js
+  - Axios instance pointing to NEXT_PUBLIC_API_URL
+  - Request interceptor: reads token from localStorage, adds header
+  - Response interceptor: handles 401 (auto-logout)
+
+services/auth.service.js
+  - login({ email, password })         → token + user
+  - logout()                           → clears localStorage
+  - getSession()                       → { token, user } | null (sync, no network)
+
+services/content.service.js
+  - uploadContent(payload)             → new content item
+  - getAllContent({ status, search })  → filtered + sorted array
+  - getContentByTeacher(teacherId)     → teacher's content
+  - getContentStats(teacherId?)        → { total, pending, approved, rejected }
+  - getPendingContent()                → pending items sorted by date
+  - getLiveContent(teacherId)          → currently active approved items
+
+services/approval.service.js
+  - approveContent(contentId)          → updated item
+  - rejectContent(contentId, reason)   → updated item
+
+Replacing mocks:
+  Replace delay() + store.* calls with apiClient.get/post/patch calls.
+  The service signatures remain identical — no component changes needed.
+
+
+──────────────────────────────────────────────────────────────
+5. STATE MANAGEMENT APPROACH
+──────────────────────────────────────────────────────────────
+
+Three tiers:
+
+  A) Global Auth State (AuthContext)
+     - React Context + useReducer
+     - Actions: SET_USER, LOGOUT, SET_LOADING, SET_ERROR
+     - Persisted in localStorage, rehydrated on mount
+
+  B) Server / Async State (useAsync + useMutation)
+     - useAsync(fn, deps, { immediate })
+       Runs fn automatically when deps change; tracks loading/error/data
+     - useMutation(fn)
+       Manual trigger; tracks loading/error/success; returns { mutate, reset }
+     - Both hooks track a mounted ref to prevent setState after unmount
+     - Pattern mirrors TanStack Query but with zero external deps
+
+  C) Local UI State (useState)
+     - Filters, search strings, open modal target, drag state, file preview
+     - Never lifted above the component that owns it
+
+
+──────────────────────────────────────────────────────────────
+6. FORM HANDLING & VALIDATION
+──────────────────────────────────────────────────────────────
+
+Library: react-hook-form + @hookform/resolvers + zod
+
+Schemas (src/utils/validators.js):
+  - loginSchema          email (required, valid format) + password (min 6)
+  - uploadContentSchema  title, subject, startTime, endTime (endTime > startTime),
+                         rotationDuration (5–3600 s)
+  - rejectSchema         reason (required, min 10 chars)
+
+File validation (not in Zod – handled imperatively on change/drop):
+  - Allowed types: image/jpeg, image/png, image/gif
+  - Max size: 10 MB
+  - Validated in validateAndSetFile() before setting file state
+  - Preview generated via FileReader.readAsDataURL()
+
+
+──────────────────────────────────────────────────────────────
+7. PERFORMANCE OPTIMISATIONS
+──────────────────────────────────────────────────────────────
+
+- useMemo for client-side filtering of content lists (500–1000 items)
+- useCallback for mutation handlers and fetch functions
+- Stable deps arrays prevent redundant API calls
+- Next.js Image component for all previews (lazy loading, srcset)
+- Skeleton loaders prevent cumulative layout shift
+- useRef(mounted) in useAsync prevents state updates after unmount
+- Table rows rendered with keys; no re-render unless data changes
+
+
+──────────────────────────────────────────────────────────────
+8. EDGE CASES HANDLED
+──────────────────────────────────────────────────────────────
+
+- Empty data:        EmptyState component in every data view
+- API errors:        Caught in useAsync/useMutation, shown via toast
+- Slow responses:    Skeleton loaders + loading booleans block interaction
+- Invalid login:     Error toast, form fields preserved
+- Upload failure:    Error toast, form NOT reset so user can retry
+- Invalid file:      Immediate inline error, upload prevented
+- Wrong role route:  Redirected on mount
+- Expired session:   401 interceptor auto-logs-out + redirects
+- Unauthenticated:   (dashboard) layout guard catches it
+- activeIdx OOB:     Clamped when content array shrinks after reload
+- Unmounted setState: Prevented via mountedRef in useAsync
+
+
+──────────────────────────────────────────────────────────────
+9. ASSUMPTIONS
+──────────────────────────────────────────────────────────────
+
+1. File uploads: In production, files should be uploaded to S3/CDN.
+   Mock uses FileReader → base64 data URL for preview.
+
+2. Token storage: localStorage for simplicity. Production should use
+   httpOnly cookies to prevent XSS token theft.
+
+3. Session expiry: Mock tokens never expire. Production should validate
+   expiry and refresh tokens as needed.
+
+4. "Active" content: Determined client-side by comparing startTime/endTime
+   with Date.now(). Production can push this to the backend query.
+
+5. Rotation duration: Controls how many seconds each slide displays on
+   the public live page before auto-advancing.
+
+6. In-memory store resets on hard refresh. This is expected for a
+   frontend-only mock; production uses a persistent database.
+
+7. Image file type is assumed for all uploaded content. A production
+   system might support PDF/video – the service layer is the only
+   place that would need updating.
+
+8. Polling interval on the live page is 30 seconds (POLL_INTERVAL_MS).
+   Adjust or replace with WebSocket/SSE for real-time production use.
+
+==============================================================
